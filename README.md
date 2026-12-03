@@ -54,8 +54,13 @@ List of supported installation setups for panel and Wings (installations support
 | AlmaLinux        | 8       | :white_check_mark: | 8.3         |
 |                  | 9       | :white_check_mark: | 8.3         |
 |                  | 10      | :white_check_mark: | 8.3         |
+| Linux Mint †     | 21      | :white_check_mark: | 8.3         |
+|                  | 22      | :white_check_mark: | 8.3         |
+|                  | 27      | :white_check_mark: | 8.3         |
 
 _\* Indicates an operating system and release that previously was supported by this script._
+
+_† Linux Mint is installed using the packages of the Ubuntu release it is based on (21 → 22.04, 22 → 24.04, 27 → 26.04). LMDE is not supported._
 
 ## Using the installation scripts
 

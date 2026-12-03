@@ -46,6 +46,8 @@ export PATH="$PATH:/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin"
 # OS
 export OS=""
 export OS_VER_MAJOR=""
+export OS_CODENAME=""
+export OS_DERIVATIVE=""
 export CPU_ARCHITECTURE=""
 export ARCH=""
 export SUPPORTED=false
@@ -131,7 +133,11 @@ welcome() {
   output ""
   output "This script is not associated with the official Pterodactyl Project."
   output ""
-  output "Running $OS version $OS_VER."
+  if [ -n "$OS_DERIVATIVE" ]; then
+    output "Running $OS_DERIVATIVE (installing as $OS $OS_VER)."
+  else
+    output "Running $OS version $OS_VER."
+  fi
   if [ "$1" == "panel" ]; then
     output "Selected pterodactyl/panel is $PTERODACTYL_PANEL_VERSION"
   elif [ "$1" == "wings" ]; then
@@ -761,15 +767,19 @@ if [ -f /etc/os-release ]; then
   . /etc/os-release
   OS=$(echo "$ID" | awk '{print tolower($0)}')
   OS_VER=$VERSION_ID
+  # Ubuntu derivatives report their own codename in VERSION_CODENAME (e.g. zena on Linux Mint 22.3)
+  OS_CODENAME=${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}
 elif type lsb_release >/dev/null 2>&1; then
   # linuxbase.org
   OS=$(lsb_release -si | awk '{print tolower($0)}')
   OS_VER=$(lsb_release -sr)
+  OS_CODENAME=$(lsb_release -sc)
 elif [ -f /etc/lsb-release ]; then
   # For some versions of Debian/Ubuntu without lsb_release command
   . /etc/lsb-release
   OS=$(echo "$DISTRIB_ID" | awk '{print tolower($0)}')
   OS_VER=$DISTRIB_RELEASE
+  OS_CODENAME=${DISTRIB_CODENAME:-}
 elif [ -f /etc/debian_version ]; then
   # Older Debian/Ubuntu/etc.
   OS="debian"
@@ -791,6 +801,15 @@ fi
 OS=$(echo "$OS" | awk '{print tolower($0)}')
 if [ "$OS" == "debian" ] && [ -z "$OS_VER" ] && [ -f /etc/debian_version ]; then
   OS_VER=$(cat /etc/debian_version)
+fi
+# Linux Mint is installed as the Ubuntu release it is built on. LMDE has no UBUNTU_CODENAME and stays unsupported.
+if [ "$OS" == "linuxmint" ]; then
+  OS_DERIVATIVE="Linux Mint $OS_VER"
+  case "${UBUNTU_CODENAME:-}" in
+  jammy) OS=ubuntu OS_VER="22.04" ;;
+  noble) OS=ubuntu OS_VER="24.04" ;;
+  resolute) OS=ubuntu OS_VER="26.04" ;;
+  esac
 fi
 OS_VER_MAJOR=$(echo "$OS_VER" | cut -d. -f1)
 CPU_ARCHITECTURE=$(uname -m)

@@ -271,8 +271,8 @@ ubuntu_dep() {
   # Install deps for adding repos
   install_packages "software-properties-common apt-transport-https ca-certificates gnupg"
 
-  # Add Ubuntu universe repo
-  add-apt-repository universe -y
+  # Add Ubuntu universe repo (Linux Mint enables it by default and its add-apt-repository ignores components)
+  [ -n "$OS_DERIVATIVE" ] || add-apt-repository universe -y
   case "$OS_VER_MAJOR" in
   22)
     LC_ALL=C.UTF-8 add-apt-repository -y ppa:ondrej/php
@@ -290,7 +290,7 @@ debian_dep() {
   # Install PHP 8.3 using sury's repo
   mkdir -p /etc/apt/keyrings
   curl -fsSL https://packages.sury.org/php/apt.gpg | gpg --dearmor --yes -o /etc/apt/keyrings/php.gpg
-  echo "deb [signed-by=/etc/apt/keyrings/php.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" | tee /etc/apt/sources.list.d/php.list
+  echo "deb [signed-by=/etc/apt/keyrings/php.gpg] https://packages.sury.org/php/ $OS_CODENAME main" | tee /etc/apt/sources.list.d/php.list
 }
 
 alma_rocky_dep() {
@@ -320,7 +320,9 @@ dep_install() {
     if [ "$OS" == "ubuntu" ]; then
       ubuntu_dep
       if [ "$OS_VER_MAJOR" == "22" ] && ! command -v mariadbd >/dev/null 2>&1; then
-        curl -fsSL "$MARIADB_URL" | bash -s -- --mariadb-server-version=mariadb-10.11 --skip-maxscale --skip-tools
+        # Pass the OS explicitly: the setup script cannot identify Ubuntu derivatives such as Linux Mint.
+        curl -fsSL "$MARIADB_URL" | bash -s -- --mariadb-server-version=mariadb-10.11 --skip-maxscale --skip-tools \
+          --os-type=ubuntu --os-version="$OS_CODENAME"
       fi
     else
       debian_dep
